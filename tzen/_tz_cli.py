@@ -14,28 +14,25 @@ app = typer.Typer()
 
 @app.command()
 def start_session(
-    directory: str,
-    selector: str = "/",
-    config_file: str = None
+    directories: List[str] = typer.Argument(..., help="One or more directories containing test cases"),
+    selector: str = typer.Option("/", help="Selector for testcases"),
+    report_output_dir: str = typer.Option(".", help="Directory where report files will be written"),
+    config_file: str = typer.Option(None, help="Path to the configuration file (optional)"),
 ) -> None:
-    """Start a test session.
-    Args:
-        directory (str): The directory containing the test cases.
-        selector (str): Selector for testcases.
-        config_file (str): Path to the configuration file (optional).
+    """Start a test session for one or more capability directories.
+    Each directory produces an independent report named report_{directory}.html.
     """
 
-    logger.debug(f"Starting session in directory: {directory}")
+    logger.debug(f"Starting session in directories: {directories}")
     logger.debug(f"Test cases to execute: {selector}")
     logger.debug(f"Using configuration file: {config_file}")
 
     facade = TZFacade()
-    
+
     if config_file:
-        # Load configuration from the specified file
         facade.load_configuration_from_file(config_file)
-    
-    facade.start_session(directory, selector)
+
+    facade.start_session(directories, selector=selector, report_output_dir=report_output_dir)
 
 @app.command()
 def build_doc(

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import List, Union
 
 from .tz_test import *
 from . import tz_constants as conf
@@ -51,25 +52,33 @@ class TZFacade:
         for k, v in config.items():
             setattr(conf, k, v)
                     
-    def start_session(self, tests_folder:str, selector:str = '/', report_output_file: str = "./report.html", **kwargs) -> None:
-        """ Start a session and load all the tests from a folder """
-        project_path = Path(tests_folder).absolute()
+    def start_session(self, tests_folders: Union[str, List[str]], selector: str = '/', report_output_dir: str = ".", **kwargs) -> None:
+        """ Start a session for one or more test folders.
+        Each folder produces an independent report named report_{folder_name}.html
+        placed in report_output_dir.
+        """
+        if isinstance(tests_folders, str):
+            tests_folders = [tests_folders]
 
-        # Load all the test modules from the folder
-        # This triggers the filling of the TZTree
-        import_all_modules_in_directory(str(project_path))
-        
-        # Filter the tree by the selector
-        organizer = TzTree().resolve( str(project_path / selector) )
-        if organizer is None:
-            raise ValueError(f"Cannot find selector {str(project_path / selector)}")
-        
-        # Create the session
-        session = TZSession(organizer)
-        session.info.capability = project_path.name
-        session.start()
-        
-        session.build_report(report_output_file)
+        for tests_folder in tests_folders:
+            project_path = Path(tests_folder).absolute()
+
+            # Load all the test modules from the folder
+            # This triggers the filling of the TZTree
+            import_all_modules_in_directory(str(project_path))
+
+            # Filter the tree by the selector
+            organizer = TzTree().resolve(str(project_path / selector))
+            if organizer is None:
+                raise ValueError(f"Cannot find selector {str(project_path / selector)}")
+
+            # Create and run the session
+            session = TZSession(organizer)
+            session.info.capability = project_path.name
+            session.start()
+
+            report_file = str(Path(report_output_dir) / f"report_{project_path.name}.html")
+            session.build_report(report_file)
         
     def build_documentation(self, tests_folder:str, output_folder:str, requirements_file:str) -> None:
         """ Generate the documentation for the tests """
