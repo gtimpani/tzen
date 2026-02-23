@@ -8,7 +8,7 @@
 
 from __future__ import annotations
 from enum import Enum, auto
-from typing import Dict    
+from typing import Dict, List
 from dataclasses import dataclass, field
 
 class TZTestStatusType(Enum):
@@ -19,6 +19,15 @@ class TZTestStatusType(Enum):
     FAILED = auto()
     
 @dataclass
+class TZStepInfo:
+    """Dataclass to represent the status of a single test step."""
+    name: str
+    status: TZTestStatusType = TZTestStatusType.IDLE
+    error: str = None
+    start: int = 0
+    end: int = 0
+
+@dataclass
 class TZTestInfo:
     """Dataclass to represent the status of a test. It contains all the informations regarding testcases."""
     name: str
@@ -28,6 +37,7 @@ class TZTestInfo:
     error:str = None
     start:int = 0
     end:int = 0
+    steps: List[TZStepInfo] = field(default_factory=list)
 
 class TZEventType(Enum):
     """Enumeration of event types in the testing system."""
@@ -59,6 +69,7 @@ class TZSessionInfo:
     end:int = 0
     status:TZSessionStatusType = TZSessionStatusType.IDLE
     details: Dict[str, TZTestInfo | None] = None
+    capability: str = ""
 
 @dataclass
 class TZDocRecord:

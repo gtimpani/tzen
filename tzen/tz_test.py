@@ -8,7 +8,7 @@
 
 from __future__ import annotations
 from ._tz_logging import TZTestLogger
-from .tz_types import TZEventType, TZTestInfo, TZTestStatusType
+from .tz_types import TZEventType, TZTestInfo, TZTestStatusType, TZStepInfo
 from typing import List
 import inspect
 from pathlib import Path
@@ -140,16 +140,23 @@ class TZTest:
             self.info.current_step = i + 1
             self.current_step = step
 
+            step_info = TZStepInfo(name=step.name, start=int(time.time()))
+            self.info.steps.append(step_info)
+
             self.notify(TZEventType.STEP_STARTED)
             step_res:bool = False
             try:
                 _res = step.run(test)
-                step_res = _res 
-                
+                step_res = _res
+
             except Exception as e:
                 self.info.error = str(e)
+                step_info.error = str(e)
                 test.logger.error(e)
-            
+
+            step_info.end = int(time.time())
+            step_info.status = TZTestStatusType.PASSED if step_res else TZTestStatusType.FAILED
+
             test_res &= step_res
             self.notify(TZEventType.STEP_TERMINATED)
             if step.blocking and not step_res:

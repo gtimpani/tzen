@@ -141,6 +141,7 @@ class DefaultHtmlSVRBackend(TZSvrBackend):
   <header>
     <h1>{{ report_title or "TZen Test Report" }}</h1>
     <p class="muted">
+      {% if capability %}Capability: <strong>{{ capability }}</strong> &middot;{% endif %}
       Start time: <strong>{{ start_time | ts_iso}}</strong> &middot;
       End time: <strong>{{ end_time | ts_iso }}</strong>
       {% if duration %}&middot; Duration: <strong>{{ duration | dhms }}</strong>{% endif %}
@@ -170,7 +171,7 @@ class DefaultHtmlSVRBackend(TZSvrBackend):
     <table>
       <thead>
         <tr>
-          <th style="width:32%">Test</th>
+          <th style="width:32%">Test Class / Step</th>
           <th style="width:12%">Status</th>
           <th style="width:14%">Duration</th>
           <th>Notes / Error</th>
@@ -178,34 +179,48 @@ class DefaultHtmlSVRBackend(TZSvrBackend):
       </thead>
       <tbody>
         {% for t in tests %}
-        <tr>
-          <td>
-            <strong>{{ t.name }}</strong>
-            {% if t.requirement_id %}<div class="muted">Req: {{ t.requirement_id }}</div>{% endif %}
-            {% if t.category %}<div class="muted">Category: {{ t.category }}</div>{% endif %}
-          </td>
+        <tr style="background:var(--card);">
+          <td><strong>{{ t.name }}</strong></td>
           <td>
             {% if t.status == TZTestStatusType.PASSED %}
               <span class="badge ok">Passed</span>
-            {% elif t.status == TZTestStatusType.FAILED  %}
+            {% elif t.status == TZTestStatusType.FAILED %}
               <span class="badge fail">Failed</span>
             {% else %}
-              <span>{{ t.status }}</span>
-              <span class="badge">{{ t.status|capitalize }}</span>
+              <span class="badge">{{ t.status }}</span>
             {% endif %}
           </td>
           <td>{{ (t.end - t.start) | dhms }}</td>
           <td>
             {% if t.error %}
-              <code style="color:#ff6b7a">{{ t.error }}</code>
-              {% if t.error_details %}
-                <pre style="color:red">{{ t.error_details }}</pre>
-              {% endif %}
+              <code style="color:var(--fail)">{{ t.error }}</code>
             {% else %}
               <span class="muted">-</span>
             {% endif %}
           </td>
         </tr>
+        {% for s in t.steps %}
+        <tr>
+          <td style="padding-left:2.5rem"><span class="muted">&#x21b3;</span> {{ s.name }}</td>
+          <td>
+            {% if s.status == TZTestStatusType.PASSED %}
+              <span class="badge ok">Passed</span>
+            {% elif s.status == TZTestStatusType.FAILED %}
+              <span class="badge fail">Failed</span>
+            {% else %}
+              <span class="badge">{{ s.status }}</span>
+            {% endif %}
+          </td>
+          <td>{{ (s.end - s.start) | dhms }}</td>
+          <td>
+            {% if s.error %}
+              <code style="color:var(--fail)">{{ s.error }}</code>
+            {% else %}
+              <span class="muted">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
         {% endfor %}
       </tbody>
     </table>
@@ -252,6 +267,7 @@ class DefaultHtmlSVRBackend(TZSvrBackend):
 
         ctx = {
             "report_title": None,
+            "capability": info.capability,
             "executed_tests": info.executed_tests,
             "passed_tests": info.passed_tests,
             "failed_tests": info.failed_tests,

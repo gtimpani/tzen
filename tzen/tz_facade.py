@@ -66,6 +66,7 @@ class TZFacade:
         
         # Create the session
         session = TZSession(organizer)
+        session.info.capability = project_path.name
         session.start()
         
         session.build_report(report_output_file)
