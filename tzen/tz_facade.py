@@ -67,10 +67,17 @@ class TZFacade:
             # This triggers the filling of the TZTree
             import_all_modules_in_directory(str(project_path))
 
-            # Filter the tree by the selector
-            organizer = TzTree().resolve(str(project_path / selector))
+            # Filter the tree by the selector.
+            # When selector is "/" it means "all tests in this folder" — resolve
+            # directly to project_path to avoid collapsing to the drive root on Windows.
+            if selector in ('/', ''):
+                resolve_path = str(project_path)
+            else:
+                resolve_path = str(project_path / selector)
+
+            organizer = TzTree().resolve(resolve_path)
             if organizer is None:
-                raise ValueError(f"Cannot find selector {str(project_path / selector)}")
+                raise ValueError(f"Cannot find selector {resolve_path}")
 
             # Create and run the session
             session = TZSession(organizer)

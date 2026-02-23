@@ -28,7 +28,7 @@ def tz_add_fixture(name:str, fixture_class:Callable | Type, scope:TZFixtureScope
     """Add a fixture to the specified scope."""
     
     if name in _TZEN_FIXTURES_:
-        raise RuntimeError(f"Fixture '{name}' already exists")
+        return _TZEN_FIXTURES_[name]
     
     fixture = TZFixtureContainer(name, scope, fixture_class)
     _TZEN_FIXTURES_[name] = fixture
