@@ -77,10 +77,15 @@ class TZFacade:
 
             organizer = TzTree().resolve(resolve_path)
             if organizer is None:
-                raise ValueError(f"Cannot find selector {resolve_path}")
+                logger.warning(f"No tests found in '{project_path.name}' (folder not in tree) — skipping.")
+                continue
 
             # Create and run the session
             session = TZSession(organizer)
+            if not session.tests:
+                logger.warning(f"No tests found in '{project_path.name}' — skipping.")
+                continue
+
             session.info.capability = project_path.name
             session.start()
 
