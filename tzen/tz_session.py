@@ -80,7 +80,7 @@ class TZSvrBackend:
     def write(self, info:TZSessionInfo, logger):
         _p = Path(self.path).absolute()
 
-        with open(_p, 'w') as f:
+        with open(_p, 'w', encoding='utf-8') as f:
             f.write(self.build(info, logger))
 
 class DefaultHtmlSVRBackend(TZSvrBackend):
